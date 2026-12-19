@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý AI - Chat từ khóa</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#69758a;--blue:#2463eb;--line:#e3e9f2;--soft:#edf3ff;--green:#12805c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:1120px;margin:28px auto;padding:0 18px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:white;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.status{font-size:12px;color:var(--green);background:#e8f7f0;padding:6px 10px;border-radius:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 22px #1c37600a;overflow:hidden}.chat-head,.side-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chat-head strong,.side-head strong{font-size:15px}.chat-head small,.side-head small{color:var(--muted)}#messages{height:490px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.msg{max-width:86%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#f0f4fa;border:1px solid #e8edf5;border-bottom-left-radius:5px}.user{align-self:flex-end;background:var(--blue);color:white;border-bottom-right-radius:5px}.msg .meta{font-size:11px;opacity:.7;margin-bottom:4px}.answer-tools{display:flex;gap:8px;margin-top:10px}.tiny{border:1px solid #d8e1ee;background:white;color:#34445d;border-radius:9px;padding:6px 9px;cursor:pointer;font-size:12px}.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;outline:none}.composer input:focus,.field:focus{border-color:#8aaaf8;box-shadow:0 0 0 3px #2463eb18}.btn{border:0;border-radius:11px;padding:0 15px;background:var(--blue);color:white;font-weight:600;cursor:pointer}.btn.secondary{background:#edf2fa;color:#26364e}.btn:disabled{opacity:.5;cursor:not-allowed}.side-body{padding:16px}.help{font-size:13px;color:var(--muted);margin:0 0 14px}.entry{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.entry b{display:block;font-size:13px}.entry p{font-size:12px;color:var(--muted);margin:4px 0 9px;white-space:pre-wrap}.entry-actions{display:flex;gap:7px}.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;margin:5px 0 10px;outline:none}.label{font-size:12px;font-weight:650;color:#43516a}.form-actions{display:flex;gap:8px}.form-actions button{height:38px;flex:1}.divider{height:1px;background:var(--line);margin:16px 0}.note{font-size:12px;color:var(--muted);background:#f7f9fc;padding:10px;border-radius:10px}.empty{color:var(--muted);text-align:center;margin:auto;max-width:350px}.empty .big{font-size:35px;margin-bottom:8px}.toast{font-size:12px;color:var(--muted);margin:0 18px 12px}.mic.listening{background:#fee2e2;color:#b91c1c}.foot{font-size:12px;color:var(--muted);text-align:center;margin:16px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.app{margin:14px auto}#messages{height:52vh}.top{align-items:flex-start}.status{margin-top:5px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">✦</div><div><h1>Trợ lý AI từ khóa</h1><p>Tra cứu câu trả lời trong kho kiến thức của bạn</p></div></div>
+    <span class="status">● Sẵn sàng</span>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <div class="chat-head"><div><strong>Khung trò chuyện</strong><br><small>Trả lời theo từ khóa đã lưu</small></div><button class="tiny" id="clearChat">Xóa hội thoại</button></div>
+      <div id="messages">
+        <div class="empty"><div class="big">💬</div><b>Xin chào!</b><p>Hãy nhập câu hỏi hoặc nhấn nút micro. Để chatbot trả lời đúng, hãy thêm các cặp từ khóa – đáp án vào “Kho kiến thức”.</p></div>
+      </div>
+      <p class="toast" id="speechStatus" aria-live="polite">Giọng đọc tiếng Việt: sẵn sàng khi trình duyệt hỗ trợ.</p>
+      <form class="composer" id="chatForm">
+        <input id="question" autocomplete="off" placeholder="Nhập câu hỏi của bạn..." aria-label="Câu hỏi">
+        <button class="btn secondary mic" id="micBtn" type="button" title="Nhập bằng giọng nói">🎙</button>
+        <button class="btn" type="submit">Gửi</button>
+      </form>
+    </section>
+    <aside class="panel">
+      <div class="side-head"><div><strong>Kho kiến thức</strong><br><small id="count">0 mục đã lưu</small></div><span>📚</span></div>
+      <div class="side-body">
+        <p class="help">Tự nhập từ khóa và đáp án. Chatbot chỉ trả lời theo dữ liệu bạn cung cấp, không tự bịa kiến thức.</p>
+        <form id="entryForm">
+          <input type="hidden" id="editId">
+          <label class="label" for="keywords">Từ khóa (ngăn cách bằng dấu phẩy)</label>
+          <input class="field" id="keywords" placeholder="Ví dụ: thời gian, lịch, ngày" required>
+          <label class="label" for="answer">Câu trả lời</label>
+          <textarea class="field" id="answer" rows="4" placeholder="Nhập nội dung chatbot sẽ trả lời..." required></textarea>
+          <div class="form-actions"><button class="btn" type="submit" id="saveBtn">＋ Lưu kiến thức</button><button class="btn secondary" type="button" id="cancelEdit">Hủy</button></div>
+        </form>
+        <div class="divider"></div>
+        <div id="entries"></div>
+        <div class="note">Mẹo: thêm nhiều cách hỏi tương đương vào cùng một mục. Ví dụ: “cách liên hệ, số điện thoại, hotline”.</div>
+      </div>
+    </aside>
+  </main>
+  <div class="foot">Dữ liệu được lưu trên trình duyệt này (localStorage), không tự đồng bộ sang thiết bị khác.</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const STORE = 'keyword_chatbot_v1';
+let knowledge = load();
+let recognition = null;
+let autoSpeak = true;
+
+function load(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(knowledge));renderEntries()}
+function normalize(s){return (s||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\\s]/g,' ').replace(/\\s+/g,' ').trim()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderEntries(){
+  $('count').textContent = `${knowledge.length} mục đã lưu`;
+  $('entries').innerHTML = knowledge.length ? knowledge.map(item=>`<div class="entry"><b>${escapeHtml(item.keywords.join(', '))}</b><p>${escapeHtml(item.answer)}</p><div class="entry-actions"><button class="tiny" data-edit="${item.id}">Sửa</button><button class="tiny" data-delete="${item.id}">Xóa</button></div></div>`).join('') : '<p class="help">Chưa có dữ liệu. Hãy thêm mục đầu tiên ở trên.</p>';
+}
+function addMessage(text,who,withVoice=false){
+  const wrap=$('messages');const empty=wrap.querySelector('.empty');if(empty)empty.remove();
+  const div=document.createElement('div');div.className='msg '+who;
+  const label=document.createElement('div');label.className='meta';label.textContent=who==='user'?'Bạn':'Trợ lý';
+  const body=document.createElement('div');body.textContent=text;div.append(label,body);
+  if(who==='bot'){
+    const tools=document.createElement('div');tools.className='answer-tools';
+    const speak=document.createElement('button');speak.className='tiny';speak.textContent='🔊 Nghe đáp án';speak.onclick=()=>speakText(text);
+    const stop=document.createElement('button');stop.className='tiny';stop.textContent='■ Dừng đọc';stop.onclick=()=>speechSynthesis?.cancel();
+    tools.append(speak,stop);div.append(tools);
+  }
+  wrap.append(div);wrap.scrollTop=wrap.scrollHeight;
+  if(who==='bot'&&withVoice&&autoSpeak)speakText(text);
+}
+function findAnswer(question){
+  const q=normalize(question);let best=null,bestScore=0;
+  for(const item of knowledge){
+    let score=0;
+    for(const raw of item.keywords){
+      const key=normalize(raw);if(!key)continue;
+      if(q.includes(key)) score=Math.max(score, key.split(' ').length*3 + key.length/30);
+      else {
+        const words=key.split(' ').filter(w=>w.length>1);
+        const matched=words.filter(w=>q.split(' ').includes(w)).length;
+        if(words.length && matched===words.length)score=Math.max(score,words.length*2);
+      }
+    }
+    if(score>bestScore){bestScore=score;best=item}
+  }
+  return best;
+}
+$('chatForm').addEventListener('submit',e=>{
+  e.preventDefault();const q=$('question').value.trim();if(!q)return;
+  $('question').value='';addMessage(q,'user');
+  const found=findAnswer(q);
+  if(found)addMessage(found.answer,'bot',true);
+  else addMessage('Xin lỗi, hiện chưa tìm thấy từ khóa phù hợp trong kho kiến thức. Bạn hãy thử cách hỏi khác hoặc bổ sung từ khóa và đáp án ở mục “Kho kiến thức”.','bot',true);
+});
+$('entryForm').addEventListener('submit',e=>{
+  e.preventDefault();const keywords=$('keywords').value.split(',').map(s=>s.trim()).filter(Boolean);const answer=$('answer').value.trim();if(!keywords.length||!answer)return;
+  const id=$('editId').value;
+  if(id){const item=knowledge.find(x=>x.id===id);if(item){item.keywords=keywords;item.answer=answer}}
+  else knowledge.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),keywords,answer});
+  persist();resetForm();
+});
+function resetForm(){$('entryForm').reset();$('editId').value='';$('saveBtn').textContent='＋ Lưu kiến thức'}
+$('cancelEdit').onclick=resetForm;
+$('entries').addEventListener('click',e=>{
+  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+  if(edit){const item=knowledge.find(x=>x.id===edit);$('editId').value=item.id;$('keywords').value=item.keywords.join(', ');$('answer').value=item.answer;$('saveBtn').textContent='Lưu thay đổi';$('keywords').focus()}
+  if(del&&confirm('Xóa mục kiến thức này?')){knowledge=knowledge.filter(x=>x.id!==del);persist()}
+});
+$('clearChat').onclick=()=>{$('messages').innerHTML='<div class="empty"><div class="big">💬</div><b>Hội thoại đã được xóa</b><p>Hãy nhập câu hỏi mới để bắt đầu.</p></div>';speechSynthesis?.cancel()};
+function speakText(text){
+  if(!('speechSynthesis'in window)){ $('speechStatus').textContent='Trình duyệt này chưa hỗ trợ đọc văn bản.';return}
+  speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(text);utter.lang='vi-VN';utter.rate=1;utter.pitch=1;
+  const voices=speechSynthesis.getVoices();const vi=voices.find(v=>v.lang.toLowerCase().startsWith('vi'));if(vi)utter.voice=vi;
+  utter.onstart=()=>$('speechStatus').textContent='🔊 Đang đọc câu trả lời...';
+  utter.onend=()=>$('speechStatus').textContent='Đã đọc xong câu trả lời.';
+  utter.onerror=()=>$('speechStatus').textContent='Không phát được giọng đọc. Hãy kiểm tra âm thanh/trình duyệt.';
+  speechSynthesis.speak(utter);
+}
+function setupMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('speechStatus').textContent='Nhập giọng nói chưa được hỗ trợ trên trình duyệt này. Hãy thử Chrome và cho phép micro.';return}
+  if(recognition){recognition.stop();return}
+  recognition=new SR();recognition.lang='vi-VN';recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onstart=()=>{$('micBtn').classList.add('listening');$('micBtn').textContent='⏹';$('speechStatus').textContent='🎙 Đang nghe...'};
+  recognition.onresult=e=>{$('question').value=e.results[0][0].transcript;$('question').focus()};
+  recognition.onerror=e=>$('speechStatus').textContent='Micro gặp lỗi: '+e.error+'. Kiểm tra quyền truy cập micro.';
+  recognition.onend=()=>{$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙';recognition=null;$('speechStatus').textContent='Bạn có thể gửi nội dung vừa nhận diện.'};
+  recognition.start();
+}
+$('micBtn').onclick=setupMic;
+renderEntries();
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body>
+</html>
