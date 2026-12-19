@@ -1,37 +1,65 @@
 # Ganoderma AI
 
-Chatbot tiếng Việt tra cứu **chỉ trong kho tài liệu do quản trị viên cung cấp**. Không gọi Gemini để sinh kiến thức ngoài tài liệu; khi không khớp dữ liệu, chatbot trả lời câu từ chối cố định.
+Chatbot tiếng Việt tra cứu kiến thức nấm linh chi, chạy trực tiếp trên **GitHub Pages**. Không sử dụng Cloudflare Worker, Gemini API hoặc máy chủ bên ngoài.
 
-## Phân quyền
-- Người dùng: chỉ chat, dùng micro và nghe câu trả lời.
-- Quản trị viên: mở khu vực quản trị bằng tổ hợp phím **Ctrl + Shift + A**, nhập mật khẩu máy chủ và tải kho JSON lên.
-- Mật khẩu không được lưu trong GitHub hoặc HTML; nó được đặt thành Cloudflare Worker secret.
+## Cách hoạt động
 
-## Cấu hình Cloudflare Worker
-1. Tạo KV namespace, ví dụ tên `GANODERMA_KV`.
-2. Trong Worker Settings → Bindings, thêm KV namespace binding:
-   - Variable name: `KNOWLEDGE_KV`
-   - KV namespace: namespace vừa tạo.
-3. Trong Worker Settings → Variables and Secrets, tạo secret `ADMIN_PASSWORD` với mật khẩu mạnh do bạn tự chọn.
-4. Deploy nội dung `worker/index.js`.
-5. Trong `index.html`, thay `API_BASE` bằng URL Worker thật, ví dụ `https://ganoderma-ai-api.ten-ban.workers.dev`.
-6. Commit thay đổi. Không lưu mật khẩu hay API key trong repository.
+- Trang web đọc dữ liệu từ tệp `knowledge.json` trong repository.
+- Chatbot so khớp câu hỏi với các từ khóa đã khai báo.
+- Nếu tìm thấy mục phù hợp, chatbot hiển thị câu trả lời được lưu sẵn.
+- Nếu không tìm thấy, chatbot từ chối trả lời ngoài phạm vi dữ liệu.
+- Nhận diện giọng nói và đọc câu trả lời sử dụng tính năng có sẵn của trình duyệt; mức hỗ trợ tùy trình duyệt và thiết bị.
 
-## Định dạng kho tài liệu
-Hiện tại công cụ tải lên nhận tệp JSON đã được chuẩn hóa theo cấu trúc sau:
+## Quản trị dữ liệu
+
+Việc thêm, sửa hoặc xóa câu hỏi, từ khóa và câu trả lời được thực hiện trực tiếp trong GitHub:
+
+1. Đăng nhập GitHub bằng tài khoản quản trị.
+2. Mở repository `Kaiser-bitcoi/Ganoderma-AI`.
+3. Mở tệp `knowledge.json`.
+4. Nhấn biểu tượng chỉnh sửa (Edit).
+5. Thêm hoặc sửa dữ liệu đúng định dạng JSON.
+6. Nhấn **Commit changes** để lưu.
+
+Chỉ cấp quyền ghi (Write) cho tài khoản quản trị viên/cộng tác viên đáng tin cậy. Người truy cập website không có quyền sửa repository chỉ vì họ có thể sử dụng chatbot.
+
+**Lưu ý về quyền riêng tư:** nếu repository là công khai, nội dung `knowledge.json` cũng công khai và người dùng có thể xem dữ liệu. Không đưa tài liệu mật, thông tin cá nhân hoặc nội dung cần bảo mật vào repository công khai. Muốn giữ tài liệu kín cần repository riêng tư và cấu hình triển khai phù hợp.
+
+## Định dạng `knowledge.json`
+
+Tệp phải là một mảng JSON. Mỗi mục gồm `keywords` (mảng từ khóa) và `answer` (câu trả lời):
+
 ```json
 [
   {
-    "keywords": ["đặc điểm nấm linh chi", "hình thái linh chi"],
-    "answer": "Đoạn nội dung được trích nguyên ý từ tài liệu đã duyệt."
+    "keywords": [
+      "đặc điểm nấm linh chi",
+      "hình thái linh chi",
+      "đặc điểm ganoderma"
+    ],
+    "answer": "Nội dung trả lời được biên soạn từ tài liệu đã được quản trị viên kiểm duyệt."
   },
   {
-    "keywords": ["quy trình trồng", "trồng nấm linh chi"],
-    "answer": "Nội dung quy trình lấy từ tài liệu."
+    "keywords": [
+      "quy trình trồng nấm linh chi",
+      "kỹ thuật trồng linh chi"
+    ],
+    "answer": "Nội dung quy trình lấy từ tài liệu đã được quản trị viên kiểm duyệt."
   }
 ]
 ```
-Mỗi mục cần có ít nhất một từ khóa và một câu trả lời. Tệp được tải lên sẽ thay thế kho kiến thức đang lưu.
 
-## Giới hạn quan trọng
-Giao diện hiện hỗ trợ quản trị tải lên **JSON**, chưa tự trích xuất trực tiếp PDF/DOCX/TXT. Cần chuyển tài liệu sang JSON theo mẫu trước khi tải lên. Việc này giúp nội dung trả lời bám sát đoạn tài liệu đã chọn và tránh AI tự suy diễn.
+Lưu ý:
+- Mỗi mục phải có ít nhất một từ khóa và một câu trả lời.
+- Dùng dấu phẩy giữa các phần tử trong mảng; không thêm dấu phẩy sau phần tử cuối.
+- Câu trả lời nên bám sát tài liệu gốc. Chatbot không tự tạo kiến thức mới.
+- Sau khi commit, GitHub Pages có thể cần một khoảng thời gian để cập nhật website.
+
+## Triển khai GitHub Pages
+
+Trong repository, mở **Settings → Pages** và kiểm tra:
+- **Build and deployment**: Deploy from a branch.
+- Branch: nhánh đang sử dụng (thường là `main`).
+- Folder: `/ (root)`.
+
+Lưu lại nếu có thay đổi. Trang web sẽ được triển khai từ `index.html` và đọc `knowledge.json` cùng thư mục.
