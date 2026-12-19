@@ -1,39 +1,37 @@
 # Ganoderma AI
 
-Chatbot tra cứu kiến thức nấm linh chi bằng từ khóa, có giao diện chat và giọng nói tiếng Việt.
+Chatbot tiếng Việt tra cứu **chỉ trong kho tài liệu do quản trị viên cung cấp**. Không gọi Gemini để sinh kiến thức ngoài tài liệu; khi không khớp dữ liệu, chatbot trả lời câu từ chối cố định.
 
-## Nguyên tắc trả lời
-- Chỉ trả về nội dung đã có trong `knowledge.json`.
-- Không dùng kiến thức nền của Gemini hoặc internet để bổ sung câu trả lời.
-- Nếu không tìm thấy từ khóa phù hợp, chatbot thông báo không có thông tin trong tài liệu và không suy đoán.
-- Câu trả lời được hiển thị nguyên văn từ mục tài liệu khớp từ khóa.
+## Phân quyền
+- Người dùng: chỉ chat, dùng micro và nghe câu trả lời.
+- Quản trị viên: mở khu vực quản trị bằng tổ hợp phím **Ctrl + Shift + A**, nhập mật khẩu máy chủ và tải kho JSON lên.
+- Mật khẩu không được lưu trong GitHub hoặc HTML; nó được đặt thành Cloudflare Worker secret.
 
-## Thành phần
-- `index.html`: giao diện GitHub Pages, tìm từ khóa và đọc câu trả lời.
-- `knowledge.json`: kho từ khóa và nội dung trích từ tài liệu do người quản lý cung cấp.
-- `worker/index.js`: mã Worker cũ, hiện không được giao diện gọi trong chế độ trả lời nguyên văn.
+## Cấu hình Cloudflare Worker
+1. Tạo KV namespace, ví dụ tên `GANODERMA_KV`.
+2. Trong Worker Settings → Bindings, thêm KV namespace binding:
+   - Variable name: `KNOWLEDGE_KV`
+   - KV namespace: namespace vừa tạo.
+3. Trong Worker Settings → Variables and Secrets, tạo secret `ADMIN_PASSWORD` với mật khẩu mạnh do bạn tự chọn.
+4. Deploy nội dung `worker/index.js`.
+5. Trong `index.html`, thay `API_BASE` bằng URL Worker thật, ví dụ `https://ganoderma-ai-api.ten-ban.workers.dev`.
+6. Commit thay đổi. Không lưu mật khẩu hay API key trong repository.
 
-## Thêm tài liệu vào kho kiến thức
-Hiện tại, chatbot chưa tự đọc trực tiếp tệp Word/PDF. Cần trích nội dung tài liệu thành các mục trong `knowledge.json`, theo cấu trúc:
-
+## Định dạng kho tài liệu
+Hiện tại công cụ tải lên nhận tệp JSON đã được chuẩn hóa theo cấu trúc sau:
 ```json
 [
   {
-    "keywords": ["từ khóa 1", "từ khóa 2", "cụm từ liên quan"],
-    "answer": "Nội dung được lấy từ tài liệu đã cung cấp."
+    "keywords": ["đặc điểm nấm linh chi", "hình thái linh chi"],
+    "answer": "Đoạn nội dung được trích nguyên ý từ tài liệu đã duyệt."
   },
   {
-    "keywords": ["từ khóa khác"],
-    "answer": "Đoạn nội dung tương ứng trong tài liệu."
+    "keywords": ["quy trình trồng", "trồng nấm linh chi"],
+    "answer": "Nội dung quy trình lấy từ tài liệu."
   }
 ]
 ```
+Mỗi mục cần có ít nhất một từ khóa và một câu trả lời. Tệp được tải lên sẽ thay thế kho kiến thức đang lưu.
 
-Có thể thêm nhiều mục. Mỗi mục nên có từ khóa cụ thể và câu trả lời đúng theo tài liệu gốc. Sau khi sửa `knowledge.json`, commit thay đổi lên nhánh `main`; GitHub Pages sẽ cập nhật trang.
-
-## Giọng nói
-- Nhận diện giọng nói và đọc câu trả lời dùng tính năng của trình duyệt.
-- Giọng nữ tiếng Việt phụ thuộc giọng đọc có sẵn trên thiết bị và trình duyệt.
-
-## Lưu ý
-Gemini API hiện không được sử dụng để tạo câu trả lời, nhằm tránh việc chatbot tự thêm kiến thức ngoài tài liệu. Vì vậy, không cần nhập Gemini API key để tra cứu theo chế độ này.
+## Giới hạn quan trọng
+Giao diện hiện hỗ trợ quản trị tải lên **JSON**, chưa tự trích xuất trực tiếp PDF/DOCX/TXT. Cần chuyển tài liệu sang JSON theo mẫu trước khi tải lên. Việc này giúp nội dung trả lời bám sát đoạn tài liệu đã chọn và tránh AI tự suy diễn.
