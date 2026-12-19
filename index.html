@@ -22,6 +22,50 @@ $("voiceRate").oninput=()=>{$("rateValue").textContent=Number($("voiceRate").val
 function message(t,who){const box=$("messages");box.querySelector(".welcome")?.remove();const d=document.createElement("div");d.className="msg "+who;const m=document.createElement("div");m.className="meta";m.textContent=who==="user"?"Bạn":"Ganoderma AI";const b=document.createElement("div");b.textContent=t;d.append(m,b);if(who==="bot"){const a=document.createElement("div");a.className="tools";const p=document.createElement("button");p.className="small";p.textContent="🔊 Nghe câu trả lời";p.onclick=()=>speak(t);a.append(p);d.append(a)}box.append(d);box.scrollTop=box.scrollHeight;if(who==="bot")speak(t)}
 $("form").onsubmit=e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;$("question").value="";message(q,"user");const hit=find(q);message(hit&&hit.answer?hit.answer:FALLBACK,"bot");$("status").textContent=hit?"Đã tìm thấy nội dung trong tài liệu.":"Không có nội dung phù hợp trong kho tài liệu."};
 $("newChat").onclick=()=>{$("messages").innerHTML='<div class="welcome"><div class="emoji">🌿</div><h2>Xin chào! Tôi là Ganoderma AI</h2><p>Hãy đặt câu hỏi dựa trên tài liệu đã được quản trị viên cung cấp.</p></div>';speechSynthesis?.cancel()};
-$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("status").textContent="Trình duyệt chưa hỗ trợ nhận diện giọng nói.";return}if(recognition){recognition.stop();return}recognition=new SR();recognition.lang="vi-VN";recognition.onresult=e=>{$("question").value=e.results[0][0].transcript};recognition.onend=()=>{recognition=null;$("mic").textContent="🎙"};recognition.onstart=()=>{$("mic").textContent="⏹"};recognition.start()};
+$("mic").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!window.isSecureContext){$("status").textContent="Micro cần website HTTPS. Hãy mở Ganoderma AI bằng liên kết GitHub Pages chính thức.";return}
+ if(!SR){$("status").textContent="Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Google Chrome hoặc Microsoft Edge bản mới.";return}
+ if(recognition){recognition.stop();return}
+ try{
+  recognition=new SR();
+  recognition.lang="vi-VN";
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  recognition.maxAlternatives=3;
+  let finalText="";
+  recognition.onstart=()=>{$("mic").textContent="⏹";$("status").textContent="Đang nghe… Hãy nói câu hỏi bằng tiếng Việt."};
+  recognition.onresult=e=>{
+   let interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const part=e.results[i][0].transcript;
+    if(e.results[i].isFinal)finalText+=part;
+    else interim+=part;
+   }
+   $("question").value=(finalText+interim).trim();
+  };
+  recognition.onerror=e=>{
+   const messages={
+    "not-allowed":"Micro chưa được cấp quyền. Hãy nhấn biểu tượng ổ khóa cạnh địa chỉ website → Quyền truy cập micro → Cho phép.",
+    "service-not-allowed":"Trình duyệt hoặc thiết bị đang chặn dịch vụ nhận diện giọng nói.",
+    "audio-capture":"Không tìm thấy micro. Hãy kiểm tra micro đã kết nối và được Windows nhận diện chưa.",
+    "no-speech":"Chưa nghe thấy tiếng nói. Hãy thử nói gần micro hơn.",
+    "network":"Dịch vụ nhận diện giọng nói gặp lỗi mạng. Hãy kiểm tra kết nối Internet rồi thử lại.",
+    "aborted":"Đã dừng nhận diện giọng nói."
+   };
+   $("status").textContent=messages[e.error]||("Micro gặp lỗi: "+e.error+". Hãy thử lại.");
+  };
+  recognition.onend=()=>{
+   recognition=null;
+   $("mic").textContent="🎙";
+   if($("question").value.trim())$("status").textContent="Đã nhận giọng nói. Bạn có thể kiểm tra câu hỏi rồi nhấn Gửi.";
+  };
+  recognition.start();
+ }catch(err){
+  recognition=null;
+  $("mic").textContent="🎙";
+  $("status").textContent="Không thể bật micro: "+(err.message||"Vui lòng kiểm tra quyền micro và thử lại.");
+ }
+};
 load();
 </script></body></html>
