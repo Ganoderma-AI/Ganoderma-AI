@@ -2,32 +2,38 @@
 
 Chatbot tra cứu kiến thức nấm linh chi bằng từ khóa, có giao diện chat và giọng nói tiếng Việt.
 
+## Nguyên tắc trả lời
+- Chỉ trả về nội dung đã có trong `knowledge.json`.
+- Không dùng kiến thức nền của Gemini hoặc internet để bổ sung câu trả lời.
+- Nếu không tìm thấy từ khóa phù hợp, chatbot thông báo không có thông tin trong tài liệu và không suy đoán.
+- Câu trả lời được hiển thị nguyên văn từ mục tài liệu khớp từ khóa.
+
 ## Thành phần
-- `index.html`: giao diện GitHub Pages.
-- `knowledge.json`: kho từ khóa và câu trả lời.
-- `worker/index.js`: API trung gian gọi Gemini; API key được đọc từ secret của Cloudflare Worker, không lưu trong mã nguồn.
-- `wrangler.toml`: cấu hình triển khai Worker.
+- `index.html`: giao diện GitHub Pages, tìm từ khóa và đọc câu trả lời.
+- `knowledge.json`: kho từ khóa và nội dung trích từ tài liệu do người quản lý cung cấp.
+- `worker/index.js`: mã Worker cũ, hiện không được giao diện gọi trong chế độ trả lời nguyên văn.
 
-## Cấu hình Gemini an toàn
-1. Tạo một Cloudflare Worker tên `ganoderma-ai-api`, triển khai nội dung trong `worker/index.js`.
-2. Trong phần **Settings → Variables and Secrets** của Worker, thêm secret tên `GEMINI_API_KEY` và dán Gemini API key vào đó. Không đưa key vào GitHub.
-3. Deploy Worker và sao chép địa chỉ dạng `https://ganoderma-ai-api.<ten-tai-khoan>.workers.dev`.
-4. Mở `index.html` trên GitHub, tìm dòng `const API_URL` và thay URL mẫu bằng địa chỉ Worker kèm `/chat`.
-5. GitHub Pages phục vụ giao diện; Worker xử lý yêu cầu Gemini.
+## Thêm tài liệu vào kho kiến thức
+Hiện tại, chatbot chưa tự đọc trực tiếp tệp Word/PDF. Cần trích nội dung tài liệu thành các mục trong `knowledge.json`, theo cấu trúc:
 
-## Thêm kiến thức
-Sửa `knowledge.json` theo cấu trúc:
 ```json
 [
   {
-    "keywords": ["từ khóa 1", "từ khóa 2"],
-    "answer": "Nội dung trả lời đã được kiểm chứng."
+    "keywords": ["từ khóa 1", "từ khóa 2", "cụm từ liên quan"],
+    "answer": "Nội dung được lấy từ tài liệu đã cung cấp."
+  },
+  {
+    "keywords": ["từ khóa khác"],
+    "answer": "Đoạn nội dung tương ứng trong tài liệu."
   }
 ]
 ```
-Có thể thêm nhiều mục. Chatbot tìm mục có từ khóa phù hợp trước khi gửi nội dung sang Gemini để diễn đạt lại.
+
+Có thể thêm nhiều mục. Mỗi mục nên có từ khóa cụ thể và câu trả lời đúng theo tài liệu gốc. Sau khi sửa `knowledge.json`, commit thay đổi lên nhánh `main`; GitHub Pages sẽ cập nhật trang.
+
+## Giọng nói
+- Nhận diện giọng nói và đọc câu trả lời dùng tính năng của trình duyệt.
+- Giọng nữ tiếng Việt phụ thuộc giọng đọc có sẵn trên thiết bị và trình duyệt.
 
 ## Lưu ý
-- Giọng đọc và nhận diện giọng nói sử dụng tính năng trình duyệt; chất lượng giọng nữ tùy giọng tiếng Việt được cài trên thiết bị.
-- Không nhập API key vào giao diện công khai hoặc commit lên repository.
-- Cần có Gemini API key hợp lệ; mức sử dụng miễn phí và giới hạn phụ thuộc chính sách hiện hành của Google.
+Gemini API hiện không được sử dụng để tạo câu trả lời, nhằm tránh việc chatbot tự thêm kiến thức ngoài tài liệu. Vì vậy, không cần nhập Gemini API key để tra cứu theo chế độ này.
