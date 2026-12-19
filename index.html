@@ -58,14 +58,15 @@
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const STORE = 'keyword_chatbot_v1';\nlet geminiKey = sessionStorage.getItem('ganoderma_gemini_key') || '';\nconst GEMINI_MODEL = 'gemini-2.5-flash';
+const STORE = 'keyword_chatbot_v1';
+let geminiKey = sessionStorage.getItem('ganoderma_gemini_key') || '';\nconst GEMINI_MODEL = 'gemini-2.5-flash';
 let knowledge = load();
 let recognition = null;
 let autoSpeak = true;
 
 function load(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
 function persist(){localStorage.setItem(STORE,JSON.stringify(knowledge));renderEntries()}
-function normalize(s){return (s||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\\s]/g,' ').replace(/\\s+/g,' ').trim()}
+function normalize(s){return (s||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderEntries(){
   $('count').textContent = `${knowledge.length} mục đã lưu`;
