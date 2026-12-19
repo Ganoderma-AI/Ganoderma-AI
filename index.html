@@ -2,175 +2,79 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trợ lý AI - Chat từ khóa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b4b">
+<title>Ganoderma AI – Trợ lý kiến thức</title>
 <style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#69758a;--blue:#2463eb;--line:#e3e9f2;--soft:#edf3ff;--green:#12805c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.app{max-width:1120px;margin:28px auto;padding:0 18px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:white;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.status{font-size:12px;color:var(--green);background:#e8f7f0;padding:6px 10px;border-radius:20px}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 22px #1c37600a;overflow:hidden}.chat-head,.side-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chat-head strong,.side-head strong{font-size:15px}.chat-head small,.side-head small{color:var(--muted)}#messages{height:490px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.msg{max-width:86%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#f0f4fa;border:1px solid #e8edf5;border-bottom-left-radius:5px}.user{align-self:flex-end;background:var(--blue);color:white;border-bottom-right-radius:5px}.msg .meta{font-size:11px;opacity:.7;margin-bottom:4px}.answer-tools{display:flex;gap:8px;margin-top:10px}.tiny{border:1px solid #d8e1ee;background:white;color:#34445d;border-radius:9px;padding:6px 9px;cursor:pointer;font-size:12px}.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;outline:none}.composer input:focus,.field:focus{border-color:#8aaaf8;box-shadow:0 0 0 3px #2463eb18}.btn{border:0;border-radius:11px;padding:0 15px;background:var(--blue);color:white;font-weight:600;cursor:pointer}.btn.secondary{background:#edf2fa;color:#26364e}.btn:disabled{opacity:.5;cursor:not-allowed}.side-body{padding:16px}.help{font-size:13px;color:var(--muted);margin:0 0 14px}.entry{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.entry b{display:block;font-size:13px}.entry p{font-size:12px;color:var(--muted);margin:4px 0 9px;white-space:pre-wrap}.entry-actions{display:flex;gap:7px}.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;margin:5px 0 10px;outline:none}.label{font-size:12px;font-weight:650;color:#43516a}.form-actions{display:flex;gap:8px}.form-actions button{height:38px;flex:1}.divider{height:1px;background:var(--line);margin:16px 0}.note{font-size:12px;color:var(--muted);background:#f7f9fc;padding:10px;border-radius:10px}.empty{color:var(--muted);text-align:center;margin:auto;max-width:350px}.empty .big{font-size:35px;margin-bottom:8px}.toast{font-size:12px;color:var(--muted);margin:0 18px 12px}.mic.listening{background:#fee2e2;color:#b91c1c}.foot{font-size:12px;color:var(--muted);text-align:center;margin:16px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.app{margin:14px auto}#messages{height:52vh}.top{align-items:flex-start}.status{margin-top:5px}}
+:root{--green:#176b4b;--green2:#21845d;--mint:#eaf6ef;--bg:#f5f8f5;--ink:#203129;--muted:#718078;--line:#e2ebe5;--white:#fff;--shadow:0 12px 35px #183b2610}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:0 auto;padding:24px 22px 18px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.identity{display:flex;align-items:center;gap:13px}.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#176b4b,#53a879);color:#fff;display:grid;place-items:center;font-size:25px;box-shadow:0 7px 18px #176b4b30}.identity h1{font-size:21px;line-height:1.2;margin:0;font-weight:750}.identity p{font-size:13px;color:var(--muted);margin:4px 0 0}.online{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #d9ebdf;border-radius:30px;background:#f0faf3;color:#26734d;font-size:12px;font-weight:650}.dot{width:7px;height:7px;background:#31a66a;border-radius:50%}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.85fr);gap:18px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}.chat-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.head-left{display:flex;align-items:center;gap:11px}.bot-avatar{width:38px;height:38px;border-radius:13px;background:var(--mint);display:grid;place-items:center;font-size:20px}.chat-head strong{font-size:15px}.chat-head small{display:block;color:var(--muted);font-size:12px}.plain{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 11px;color:#59675f;font-size:12px}.plain:hover{background:#f6faf7}
+#messages{height:490px;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:15px;scroll-behavior:smooth}.welcome{margin:auto;text-align:center;max-width:390px;color:var(--muted);padding:20px}.welcome-icon{width:62px;height:62px;border-radius:21px;background:var(--mint);display:grid;place-items:center;margin:0 auto 13px;font-size:30px}.welcome h2{font-size:19px;color:var(--ink);margin:0 0 6px}.welcome p{font-size:13px;margin:0 0 18px}.suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.suggestion{border:1px solid #dce9df;background:#fbfefb;color:#286447;border-radius:20px;padding:8px 12px;font-size:12px}.suggestion:hover{background:var(--mint)}
+.msg{max-width:85%;padding:12px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#f1f6f2;border:1px solid #e5eee7;border-bottom-left-radius:5px}.user{align-self:flex-end;background:var(--green);color:white;border-bottom-right-radius:5px}.meta{font-size:11px;opacity:.68;margin-bottom:4px}.answer-tools{display:flex;gap:7px;margin-top:10px}.tiny{border:1px solid #dce7df;background:#fff;color:#355443;border-radius:9px;padding:6px 9px;font-size:12px}.tiny:hover{background:#eaf6ef}
+.speechline{font-size:12px;color:var(--muted);padding:0 20px 10px;min-height:27px}.composer-wrap{padding:13px 16px 16px;border-top:1px solid var(--line)}.composer{display:flex;gap:9px;align-items:center}.composer input{flex:1;min-width:0;border:1px solid #dce6df;border-radius:14px;padding:13px 15px;outline:none;background:#fbfdfb}.composer input:focus,.field:focus{border-color:#70ad88;box-shadow:0 0 0 3px #21845d18}.btn{border:0;border-radius:12px;padding:11px 17px;background:var(--green);color:white;font-weight:650}.btn:hover{background:#10583d}.btn:disabled{opacity:.55;cursor:wait}.mic{width:45px;height:45px;padding:0;background:var(--mint);color:var(--green);font-size:18px}.mic.listening{background:#fff0ed;color:#bd4937}.send{height:45px;min-width:72px}.hint{font-size:11px;color:#89958e;margin:8px 3px 0}
+.side{padding:17px}.side-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}.side-title h2{font-size:15px;margin:0}.count{font-size:11px;background:var(--mint);color:var(--green);padding:4px 9px;border-radius:20px}.side-intro{font-size:12px;color:var(--muted);margin:5px 0 14px}.section{border:1px solid var(--line);border-radius:13px;margin:11px 0;overflow:hidden}.section summary{list-style:none;cursor:pointer;padding:12px 13px;font-weight:650;font-size:13px;display:flex;justify-content:space-between;align-items:center}.section summary::-webkit-details-marker{display:none}.section summary:after{content:"＋";font-size:17px;color:var(--green)}.section[open] summary:after{content:"−"}.section-content{padding:0 13px 13px}.label{display:block;font-size:12px;font-weight:650;color:#52645a;margin:9px 0 5px}.field{width:100%;border:1px solid #dce6df;border-radius:10px;padding:10px 11px;outline:none;background:#fff}.field::placeholder{color:#a2ada6}.form-actions{display:flex;gap:8px;margin-top:9px}.form-actions button{flex:1;font-size:12px;padding:9px 8px}.secondary{background:#eff4f0;color:#365244}.secondary:hover{background:#e4eee7}.help{font-size:11px;color:var(--muted);margin:8px 0 0}.entry{padding:11px;border:1px solid var(--line);border-radius:11px;margin:8px 0}.entry b{display:block;font-size:12px}.entry p{font-size:12px;color:var(--muted);margin:5px 0;white-space:pre-wrap}.entry-actions{display:flex;gap:7px}.note{font-size:11px;color:#65756b;background:#f5f9f5;border-radius:10px;padding:10px;margin-top:12px}.footer{text-align:center;font-size:11px;color:#8a968e;margin:15px 0 0}
+@media(max-width:820px){.shell{padding:15px 12px}.grid{grid-template-columns:1fr;gap:13px}#messages{height:53vh;min-height:340px}.side{padding:15px}header{margin-bottom:14px}.identity h1{font-size:19px}.online{font-size:11px}}
+@media(max-width:480px){.identity p{max-width:220px}.mark{width:43px;height:43px}.chat-head{padding:13px}.chat-head small{max-width:205px}.plain{padding:7px}.msg{max-width:94%}.composer-wrap{padding:10px}.composer{gap:6px}.composer input{padding:12px 10px;font-size:13px}.mic{width:42px;height:42px}.send{min-width:57px;padding:10px}.shell{padding-left:9px;padding-right:9px}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="brand"><div class="logo">✦</div><div><h1>Trợ lý AI từ khóa</h1><p>Tra cứu câu trả lời trong kho kiến thức của bạn</p></div></div>
-    <span class="status">● Sẵn sàng</span>
-  </header>
-  <main class="layout">
-    <section class="panel">
-      <div class="chat-head"><div><strong>Khung trò chuyện</strong><br><small>Gemini AI · Trả lời bằng từ khóa · Giọng đọc tiếng Việt</small></div><button class="tiny" id="clearChat">Xóa hội thoại</button></div>
-      <div id="messages">
-        <div class="empty"><div class="big">💬</div><b>Xin chào!</b><p>Hãy nhập câu hỏi hoặc nhấn nút micro. Để chatbot trả lời đúng, hãy thêm các cặp từ khóa – đáp án vào “Kho kiến thức”.</p></div>
-      </div>
-      <p class="toast" id="speechStatus" aria-live="polite">Giọng đọc tiếng Việt: sẵn sàng khi trình duyệt hỗ trợ.</p>
-      <form class="composer" id="chatForm">
-        <input id="question" autocomplete="off" placeholder="Nhập câu hỏi của bạn..." aria-label="Câu hỏi">
-        <button class="btn secondary mic" id="micBtn" type="button" title="Nhập bằng giọng nói">🎙</button>
-        <button class="btn" type="submit">Gửi</button>
-      </form>
-    </section>
-    <aside class="panel">
-      <div class="side-head"><div><strong>Kho kiến thức</strong><br><small id="count">0 mục đã lưu</small></div><span>📚</span></div>
-      <div class="side-body">
-        <p class="help">Kết nối Gemini để xử lý câu hỏi và trả lời ngắn gọn bằng từ khóa. Có thể bổ sung kho kiến thức riêng bên dưới.</p>
-        <label class="label" for="apiKey">Gemini API key</label>
-        <input class="field" id="apiKey" type="password" autocomplete="off" placeholder="Dán API key của bạn tại đây">
-        <div class="form-actions"><button class="btn" type="button" id="saveKey">Kết nối Gemini</button><button class="btn secondary" type="button" id="clearKey">Xóa key</button></div>
-        <p class="help" id="apiStatus">Chưa kết nối Gemini. Key chỉ lưu trong phiên trình duyệt hiện tại.</p>
-        <div class="divider"></div>        <p class="help">Tự nhập từ khóa và đáp án. Chatbot chỉ trả lời theo dữ liệu bạn cung cấp, không tự bịa kiến thức.</p>
-        <form id="entryForm">
-          <input type="hidden" id="editId">
-          <label class="label" for="keywords">Từ khóa (ngăn cách bằng dấu phẩy)</label>
-          <input class="field" id="keywords" placeholder="Ví dụ: thời gian, lịch, ngày" required>
-          <label class="label" for="answer">Câu trả lời</label>
-          <textarea class="field" id="answer" rows="4" placeholder="Nhập nội dung chatbot sẽ trả lời..." required></textarea>
-          <div class="form-actions"><button class="btn" type="submit" id="saveBtn">＋ Lưu kiến thức</button><button class="btn secondary" type="button" id="cancelEdit">Hủy</button></div>
-        </form>
-        <div class="divider"></div>
-        <div id="entries"></div>
-        <div class="note">Mẹo: thêm nhiều cách hỏi tương đương vào cùng một mục. Ví dụ: “cách liên hệ, số điện thoại, hotline”.</div>
-      </div>
-    </aside>
-  </main>
-  <div class="foot">Dữ liệu được lưu trên trình duyệt này (localStorage), không tự đồng bộ sang thiết bị khác.</div>
+<div class="shell">
+<header>
+ <div class="identity"><div class="mark">🍃</div><div><h1>Ganoderma AI</h1><p>Trợ lý tra cứu kiến thức bằng từ khóa và giọng nói</p></div></div>
+ <div class="online"><span class="dot"></span> Sẵn sàng</div>
+</header>
+<main class="grid">
+<section class="panel">
+ <div class="chat-head"><div class="head-left"><div class="bot-avatar">🤖</div><div><strong>Trò chuyện cùng Ganoderma AI</strong><small>Hỏi bằng văn bản hoặc giọng nói · Trả lời tiếng Việt</small></div></div><button class="plain" id="clearChat">Làm mới</button></div>
+ <div id="messages"><div class="welcome"><div class="welcome-icon">🍄</div><h2>Xin chào! Tôi có thể giúp gì?</h2><p>Nhập câu hỏi hoặc nhấn micro để bắt đầu. Tôi sẽ tìm thông tin phù hợp và đọc đáp án thành tiếng.</p><div class="suggestions"><button class="suggestion" data-question="Nấm linh chi là gì?">Nấm linh chi là gì?</button><button class="suggestion" data-question="Công dụng của nấm linh chi">Công dụng nấm linh chi</button><button class="suggestion" data-question="Cách trồng nấm linh chi">Cách trồng nấm linh chi</button></div></div></div>
+ <div class="speechline" id="speechStatus" aria-live="polite">🔊 Giọng đọc tiếng Việt sẵn sàng khi trình duyệt hỗ trợ.</div>
+ <div class="composer-wrap"><form class="composer" id="chatForm"><input id="question" autocomplete="off" placeholder="Bạn muốn hỏi điều gì?" aria-label="Nhập câu hỏi"><button class="btn mic" id="micBtn" type="button" title="Nói câu hỏi">🎙</button><button class="btn send" type="submit">Gửi</button></form><div class="hint">Mẹo: nhấn micro, cho phép truy cập micro rồi nói câu hỏi.</div></div>
+</section>
+<aside class="panel side">
+ <div class="side-title"><h2>⚙️ Cài đặt & kiến thức</h2><span class="count" id="count">0 mục</span></div>
+ <p class="side-intro">Thiết lập Gemini và quản lý dữ liệu để chatbot trả lời sát với nội dung bạn muốn.</p>
+ <details class="section" open>
+  <summary>🔑 Kết nối Gemini AI</summary>
+  <div class="section-content"><label class="label" for="apiKey">Gemini API key</label><input class="field" id="apiKey" type="password" autocomplete="off" placeholder="Dán API key tại đây"><div class="form-actions"><button class="btn" type="button" id="saveKey">Kết nối</button><button class="btn secondary" type="button" id="clearKey">Xóa key</button></div><p class="help" id="apiStatus">Key chỉ được lưu trong phiên trình duyệt hiện tại.</p><p class="help">Không chia sẻ API key và không đăng key lên GitHub.</p></div>
+ </details>
+ <details class="section" open>
+  <summary>📚 Thêm kiến thức cho AI</summary>
+  <div class="section-content"><p class="help">Nhập các từ khóa cách nhau bằng dấu phẩy, sau đó nhập đáp án tương ứng.</p><form id="entryForm"><input type="hidden" id="editId"><label class="label" for="keywords">Từ khóa</label><input class="field" id="keywords" placeholder="Ví dụ: linh chi, nấm đỏ, dược liệu" required><label class="label" for="answer">Nội dung đáp án</label><textarea class="field" id="answer" rows="4" placeholder="Nhập thông tin chatbot cần ghi nhớ..." required></textarea><div class="form-actions"><button class="btn" type="submit" id="saveBtn">＋ Lưu kiến thức</button><button class="btn secondary" type="button" id="cancelEdit">Hủy</button></div></form><div id="entries"></div></div>
+ </details>
+ <div class="note">💡 Dữ liệu kiến thức được lưu trên trình duyệt hiện tại. Muốn dùng trên thiết bị khác, bạn cần nhập lại dữ liệu.</div>
+</aside>
+</main>
+<div class="footer">Ganoderma AI · Trợ lý kiến thức tiếng Việt</div>
 </div>
 <script>
-const $ = id => document.getElementById(id);
-const STORE = 'keyword_chatbot_v1';
-let geminiKey = sessionStorage.getItem('ganoderma_gemini_key') || '';\nconst GEMINI_MODEL = 'gemini-2.5-flash';
-let knowledge = load();
-let recognition = null;
-let autoSpeak = true;
-
+const $=id=>document.getElementById(id);
+const STORE='keyword_chatbot_v1';
+const GEMINI_MODEL='gemini-2.5-flash';
+let geminiKey=sessionStorage.getItem('ganoderma_gemini_key')||'';
+let knowledge=load(),recognition=null;
 function load(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
 function persist(){localStorage.setItem(STORE,JSON.stringify(knowledge));renderEntries()}
 function normalize(s){return (s||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderEntries(){
-  $('count').textContent = `${knowledge.length} mục đã lưu`;
-  $('entries').innerHTML = knowledge.length ? knowledge.map(item=>`<div class="entry"><b>${escapeHtml(item.keywords.join(', '))}</b><p>${escapeHtml(item.answer)}</p><div class="entry-actions"><button class="tiny" data-edit="${item.id}">Sửa</button><button class="tiny" data-delete="${item.id}">Xóa</button></div></div>`).join('') : '<p class="help">Chưa có dữ liệu. Hãy thêm mục đầu tiên ở trên.</p>';
-}
-function addMessage(text,who,withVoice=false){
-  const wrap=$('messages');const empty=wrap.querySelector('.empty');if(empty)empty.remove();
-  const div=document.createElement('div');div.className='msg '+who;
-  const label=document.createElement('div');label.className='meta';label.textContent=who==='user'?'Bạn':'Trợ lý';
-  const body=document.createElement('div');body.textContent=text;div.append(label,body);
-  if(who==='bot'){
-    const tools=document.createElement('div');tools.className='answer-tools';
-    const speak=document.createElement('button');speak.className='tiny';speak.textContent='🔊 Nghe đáp án';speak.onclick=()=>speakText(text);
-    const stop=document.createElement('button');stop.className='tiny';stop.textContent='■ Dừng đọc';stop.onclick=()=>speechSynthesis?.cancel();
-    tools.append(speak,stop);div.append(tools);
-  }
-  wrap.append(div);wrap.scrollTop=wrap.scrollHeight;
-  if(who==='bot'&&withVoice&&autoSpeak)speakText(text);
-}
-function findAnswer(question){
-  const q=normalize(question);let best=null,bestScore=0;
-  for(const item of knowledge){
-    let score=0;
-    for(const raw of item.keywords){
-      const key=normalize(raw);if(!key)continue;
-      if(q.includes(key)) score=Math.max(score, key.split(' ').length*3 + key.length/30);
-      else {
-        const words=key.split(' ').filter(w=>w.length>1);
-        const matched=words.filter(w=>q.split(' ').includes(w)).length;
-        if(words.length && matched===words.length)score=Math.max(score,words.length*2);
-      }
-    }
-    if(score>bestScore){bestScore=score;best=item}
-  }
-  return best;
-}
-async function askGemini(question){
-  if(!geminiKey) throw new Error('Bạn chưa nhập Gemini API key ở mục Kho kiến thức.');
-  const context=knowledge.map(x=>'Từ khóa: '+x.keywords.join(', ')+'\\nĐáp án tham khảo: '+x.answer).join('\\n\\n');
-  const prompt='Bạn là Ganoderma AI, chatbot trả lời bằng TIẾNG VIỆT và CHỈ DÙNG TỪ KHÓA/CỤM TỪ KHÓA ngắn gọn, không viết thành đoạn văn dài. Trả lời đúng trọng tâm, ưu tiên gạch đầu dòng ngắn. Nếu dữ liệu kho kiến thức bên dưới có câu trả lời liên quan thì ưu tiên dữ liệu đó; không bịa số liệu hoặc khẳng định không có căn cứ. Nếu không đủ thông tin, nói rõ chưa có dữ liệu.\\n\\nKHO KIẾN THỨC RIÊNG:\\n'+(context||'(Chưa có dữ liệu riêng)')+'\\n\\nCÂU HỎI: '+question;
-  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+encodeURIComponent(geminiKey),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:350}})
-  });
-  const data=await response.json();
-  if(!response.ok) throw new Error(data?.error?.message||'Gemini API không phản hồi. Kiểm tra API key và hạn mức.');
-  const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
-  if(!answer) throw new Error('Gemini chưa trả về nội dung. Hãy thử lại.');
-  return answer;
-}
-$('chatForm').addEventListener('submit',async e=>{
-  e.preventDefault();const q=$('question').value.trim();if(!q)return;
-  $('question').value='';addMessage(q,'user');
-  const send=e.submitter||$('chatForm').querySelector('button[type=submit]');send.disabled=true;send.textContent='Đang trả lời...';
-  try{const answer=await askGemini(q);addMessage(answer,'bot',true)}
-  catch(err){addMessage('Không thể nhận câu trả lời từ Gemini: '+err.message,'bot',false)}
-  finally{send.disabled=false;send.textContent='Gửi'}
-});
-$('saveKey').onclick=()=>{
-  geminiKey=$('apiKey').value.trim();
-  if(!geminiKey){$('apiStatus').textContent='Vui lòng dán Gemini API key.';return}
-  sessionStorage.setItem('ganoderma_gemini_key',geminiKey);
-  $('apiStatus').textContent='Đã lưu key trong phiên trình duyệt. Hãy gửi thử một câu hỏi.';
-};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderEntries(){$('count').textContent=knowledge.length+' mục';$('entries').innerHTML=knowledge.length?knowledge.map(x=>'<div class="entry"><b>'+esc(x.keywords.join(', '))+'</b><p>'+esc(x.answer)+'</p><div class="entry-actions"><button class="tiny" data-edit="'+x.id+'">Sửa</button><button class="tiny" data-delete="'+x.id+'">Xóa</button></div></div>').join(''):'<p class="help">Chưa có kiến thức nào được lưu.</p>'}
+function addMessage(text,who,voice=false){const wrap=$('messages');const welcome=wrap.querySelector('.welcome');if(welcome)welcome.remove();const d=document.createElement('div');d.className='msg '+who;const m=document.createElement('div');m.className='meta';m.textContent=who==='user'?'Bạn':'Ganoderma AI';const b=document.createElement('div');b.textContent=text;d.append(m,b);if(who==='bot'){const tools=document.createElement('div');tools.className='answer-tools';const play=document.createElement('button');play.className='tiny';play.textContent='🔊 Nghe đáp án';play.onclick=()=>speakText(text);const stop=document.createElement('button');stop.className='tiny';stop.textContent='■ Dừng';stop.onclick=()=>speechSynthesis.cancel();tools.append(play,stop);d.append(tools)}wrap.append(d);wrap.scrollTop=wrap.scrollHeight;if(who==='bot'&&voice)speakText(text)}
+function localMatch(q){const query=normalize(q);let best=null,scoreBest=0;for(const item of knowledge){let score=0;for(const raw of item.keywords){const key=normalize(raw);if(!key)continue;if(query.includes(key))score=Math.max(score,key.length+key.split(' ').length*4);else{const words=key.split(' ').filter(w=>w.length>1);const matched=words.filter(w=>query.split(' ').includes(w)).length;if(words.length&&matched===words.length)score=Math.max(score,words.length*3)}}if(score>scoreBest){scoreBest=score;best=item}}return best}
+async function askGemini(q){if(!geminiKey)throw Error('Bạn cần thêm Gemini API key trong mục “Kết nối Gemini AI”.');const context=knowledge.map(x=>'Từ khóa: '+x.keywords.join(', ')+'\nĐáp án: '+x.answer).join('\n\n');const prompt='Bạn là Ganoderma AI. Hãy trả lời bằng tiếng Việt, ngắn gọn, ưu tiên từ khóa và gạch đầu dòng. Dùng kho kiến thức được cung cấp làm nguồn ưu tiên; không bịa dữ liệu. Nếu kho không có thông tin và bạn không chắc chắn, hãy nói rõ.\n\nKHO KIẾN THỨC:\n'+(context||'Chưa có dữ liệu riêng.')+'\n\nCÂU HỎI: '+q;const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+encodeURIComponent(geminiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.25,maxOutputTokens:350}})});const data=await res.json();if(!res.ok)throw Error(data?.error?.message||'Gemini chưa phản hồi.');const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();if(!answer)throw Error('Không nhận được nội dung trả lời.');return answer}
+$('chatForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('question').value.trim();if(!q)return;$('question').value='';addMessage(q,'user');const btn=$('chatForm').querySelector('.send');btn.disabled=true;btn.textContent='...';try{const answer=await askGemini(q);addMessage(answer,'bot',true)}catch(err){addMessage('Chưa thể trả lời: '+err.message,'bot')}finally{btn.disabled=false;btn.textContent='Gửi'}});
+document.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',()=>{$('question').value=b.dataset.question;$('question').focus()}));
+$('saveKey').onclick=()=>{const key=$('apiKey').value.trim();if(!key){$('apiStatus').textContent='Vui lòng nhập API key.';return}geminiKey=key;sessionStorage.setItem('ganoderma_gemini_key',key);$('apiStatus').textContent='Đã lưu key trong phiên này. Bạn có thể đặt câu hỏi.'};
 $('clearKey').onclick=()=>{geminiKey='';sessionStorage.removeItem('ganoderma_gemini_key');$('apiKey').value='';$('apiStatus').textContent='Đã xóa key khỏi phiên hiện tại.'};
-if(geminiKey){$('apiKey').value=geminiKey;$('apiStatus').textContent='Đã có Gemini API key trong phiên hiện tại.'}
-$('entryForm').addEventListener('submit',e=>{
-  e.preventDefault();const keywords=$('keywords').value.split(',').map(s=>s.trim()).filter(Boolean);const answer=$('answer').value.trim();if(!keywords.length||!answer)return;
-  const id=$('editId').value;
-  if(id){const item=knowledge.find(x=>x.id===id);if(item){item.keywords=keywords;item.answer=answer}}
-  else knowledge.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),keywords,answer});
-  persist();resetForm();
-});
+if(geminiKey){$('apiKey').value=geminiKey;$('apiStatus').textContent='Đã có API key trong phiên hiện tại.'}
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const keywords=$('keywords').value.split(',').map(x=>x.trim()).filter(Boolean),answer=$('answer').value.trim(),id=$('editId').value;if(!keywords.length||!answer)return;if(id){const item=knowledge.find(x=>x.id===id);if(item){item.keywords=keywords;item.answer=answer}}else knowledge.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),keywords,answer});persist();resetForm()});
 function resetForm(){$('entryForm').reset();$('editId').value='';$('saveBtn').textContent='＋ Lưu kiến thức'}
 $('cancelEdit').onclick=resetForm;
-$('entries').addEventListener('click',e=>{
-  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
-  if(edit){const item=knowledge.find(x=>x.id===edit);$('editId').value=item.id;$('keywords').value=item.keywords.join(', ');$('answer').value=item.answer;$('saveBtn').textContent='Lưu thay đổi';$('keywords').focus()}
-  if(del&&confirm('Xóa mục kiến thức này?')){knowledge=knowledge.filter(x=>x.id!==del);persist()}
-});
-$('clearChat').onclick=()=>{$('messages').innerHTML='<div class="empty"><div class="big">💬</div><b>Hội thoại đã được xóa</b><p>Hãy nhập câu hỏi mới để bắt đầu.</p></div>';speechSynthesis?.cancel()};
-function speakText(text){
-  if(!('speechSynthesis'in window)){ $('speechStatus').textContent='Trình duyệt này chưa hỗ trợ đọc văn bản.';return}
-  speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(text);utter.lang='vi-VN';utter.rate=1;utter.pitch=1;
-  const voices=speechSynthesis.getVoices();const vi=voices.filter(v=>v.lang.toLowerCase().startsWith('vi'));const female=vi.find(v=>/female|hoai.?my|mai|linh|an|google vietnamese/i.test(v.name));if(female||vi[0])utter.voice=female||vi[0];
-  utter.onstart=()=>$('speechStatus').textContent='🔊 Đang đọc câu trả lời...';
-  utter.onend=()=>$('speechStatus').textContent='Đã đọc xong câu trả lời.';
-  utter.onerror=()=>$('speechStatus').textContent='Không phát được giọng đọc. Hãy kiểm tra âm thanh/trình duyệt.';
-  speechSynthesis.speak(utter);
-}
-function setupMic(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$('speechStatus').textContent='Nhập giọng nói chưa được hỗ trợ trên trình duyệt này. Hãy thử Chrome và cho phép micro.';return}
-  if(recognition){recognition.stop();return}
-  recognition=new SR();recognition.lang='vi-VN';recognition.interimResults=false;recognition.maxAlternatives=1;
-  recognition.onstart=()=>{$('micBtn').classList.add('listening');$('micBtn').textContent='⏹';$('speechStatus').textContent='🎙 Đang nghe...'};
-  recognition.onresult=e=>{$('question').value=e.results[0][0].transcript;$('question').focus()};
-  recognition.onerror=e=>$('speechStatus').textContent='Micro gặp lỗi: '+e.error+'. Kiểm tra quyền truy cập micro.';
-  recognition.onend=()=>{$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙';recognition=null;$('speechStatus').textContent='Bạn có thể gửi nội dung vừa nhận diện.'};
-  recognition.start();
-}
-$('micBtn').onclick=setupMic;
+$('entries').addEventListener('click',e=>{const id=e.target.dataset.edit,del=e.target.dataset.delete;if(id){const x=knowledge.find(k=>k.id===id);$('editId').value=x.id;$('keywords').value=x.keywords.join(', ');$('answer').value=x.answer;$('saveBtn').textContent='Lưu thay đổi';$('keywords').focus()}if(del&&confirm('Bạn muốn xóa kiến thức này?')){knowledge=knowledge.filter(x=>x.id!==del);persist()}});
+$('clearChat').onclick=()=>{speechSynthesis?.cancel();$('messages').innerHTML='<div class="welcome"><div class="welcome-icon">🍄</div><h2>Cuộc trò chuyện mới</h2><p>Hãy nhập câu hỏi để bắt đầu.</p></div>'};
+function speakText(text){if(!('speechSynthesis'in window)){$('speechStatus').textContent='Trình duyệt chưa hỗ trợ giọng đọc.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='vi-VN';u.rate=.96;u.pitch=1.08;const voices=speechSynthesis.getVoices();const vi=voices.filter(v=>v.lang.toLowerCase().startsWith('vi'));const female=vi.find(v=>/female|hoai.?my|mai|linh|google vietnamese/i.test(v.name));if(female||vi[0])u.voice=female||vi[0];u.onstart=()=>$('speechStatus').textContent='🔊 Đang đọc câu trả lời...';u.onend=()=>$('speechStatus').textContent='Đã đọc xong. Nhấn “Nghe đáp án” nếu muốn nghe lại.';u.onerror=()=>$('speechStatus').textContent='Không phát được âm thanh. Kiểm tra cài đặt trình duyệt.';speechSynthesis.speak(u)}
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('speechStatus').textContent='Chrome chưa hỗ trợ nhận diện giọng nói tại thời điểm này. Bạn có thể nhập bằng bàn phím.';return}if(recognition){recognition.stop();return}recognition=new SR();recognition.lang='vi-VN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{$('micBtn').classList.add('listening');$('micBtn').textContent='⏹';$('speechStatus').textContent='🎙 Đang nghe, bạn hãy nói...'};recognition.onresult=e=>{$('question').value=e.results[0][0].transcript;$('question').focus()};recognition.onerror=e=>$('speechStatus').textContent='Micro gặp lỗi: '+e.error+'. Hãy kiểm tra quyền micro.';recognition.onend=()=>{$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙';recognition=null};recognition.start()};
 renderEntries();
-if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
 </script>
 </body>
 </html>
