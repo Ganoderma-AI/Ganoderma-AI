@@ -28,6 +28,8 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .msg{max-width:85%;padding:12px 15px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .bot{align-self:flex-start;background:#f1f6f2;border:1px solid #e5eee7}.user{align-self:flex-end;background:var(--g);color:white}
 .meta{font-size:11px;opacity:.65;margin-bottom:4px}.tools{display:flex;gap:7px;margin-top:9px}
+.msg-image{display:block;width:min(100%,520px);max-height:360px;object-fit:contain;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#fff}.msg-image-caption{font-size:11px;color:var(--muted);margin-top:4px}
+
 .voicebar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:#fbfdfb;font-size:12px;color:var(--muted)}
 .status{padding:0 18px 10px;color:var(--muted);font-size:12px;min-height:24px}
 .compose{border-top:1px solid var(--line);padding:13px;display:flex;gap:8px}
@@ -84,8 +86,29 @@ const $=id=>document.getElementById(id);
 function norm(s){return String(s||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
 async function load(){try{const r=await fetch(KNOWLEDGE_URL,{cache:"no-store"});if(!r.ok)throw Error("Không tải được knowledge.json");const d=await r.json();items=Array.isArray(d)?d:[];$("status").textContent=items.length?"Đã tải "+items.length+" mục kiến thức từ GitHub.":"Kho tài liệu hiện chưa có dữ liệu."}catch(e){items=[];$("status").textContent="Không tải được kho kiến thức GitHub. Vui lòng thử tải lại trang."}}
 function find(q){const query=norm(q),words=query.split(" ");let best=null,score=0;for(const item of items){let s=0;for(const key of item.keywords||[]){const k=norm(key);if(!k)continue;if(query.includes(k))s=Math.max(s,100+k.length);else{const kw=k.split(" ");const overlap=kw.filter(w=>words.includes(w)).length;if(kw.length>1&&overlap===kw.length)s=Math.max(s,80+kw.length)}}if(s>score){score=s;best=item}}return score>=100?best:null}
-function message(t,who,audioPath){const box=$("messages");box.querySelector(".welcome")?.remove();const d=document.createElement("div");d.className="msg "+who;const m=document.createElement("div");m.className="meta";m.textContent=who==="user"?"Bạn":"Ganoderma AI";const b=document.createElement("div");b.textContent=t;d.append(m,b);if(who==="bot"){const a=document.createElement("div");a.className="tools";if(typeof audioPath==="string"&&/^audio\/[a-zA-Z0-9_./-]+\.mp3$/.test(audioPath)&&!audioPath.includes("..")){const player=document.createElement("audio");player.controls=true;player.preload="none";player.src="./"+audioPath;a.append(player)}else{const note=document.createElement("span");note.className="meta";note.textContent="Chưa có file MP3 cho câu trả lời này.";a.append(note)}d.append(a)}box.append(d);box.scrollTop=box.scrollHeight;}
-$("form").onsubmit=e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;$("question").value="";message(q,"user");const hit=find(q);message(hit&&hit.answer?hit.answer:FALLBACK,"bot",hit&&hit.answer?hit.audio:null);$("status").textContent=hit?"Đã tìm thấy nội dung trong tài liệu.":"Không có nội dung phù hợp trong kho tài liệu."};
+function message(t,who,audioPath,imagePaths){
+ const box=$("messages");box.querySelector(".welcome")?.remove();
+ const d=document.createElement("div");d.className="msg "+who;
+ const m=document.createElement("div");m.className="meta";m.textContent=who==="user"?"Bạn":"Ganoderma AI";
+ const b=document.createElement("div");b.textContent=t;d.append(m,b);
+ if(who==="bot"){
+  const paths=Array.isArray(imagePaths)?imagePaths:(typeof imagePaths==="string"?[imagePaths]:[]);
+  for(const entry of paths){
+   const src=typeof entry==="string"?entry:entry&&entry.url;
+   if(typeof src!=="string")continue;
+   try{const u=new URL(src,location.href);if(u.protocol!=="https:"||u.hostname!=="psvlcnpeubtlpjjvammu.supabase.co")continue;
+    const img=document.createElement("img");img.className="msg-image";img.src=u.href;img.alt=(entry&&entry.alt)||"Hình ảnh minh họa từ kho tài liệu";img.loading="lazy";img.referrerPolicy="no-referrer";d.append(img);
+    if(entry&&entry.caption){const cap=document.createElement("div");cap.className="msg-image-caption";cap.textContent=entry.caption;d.append(cap);}
+   }catch(e){}
+  }
+  const a=document.createElement("div");a.className="tools";
+  if(typeof audioPath==="string"&&/^audio\/[a-zA-Z0-9_./-]+\.mp3$/.test(audioPath)&&!audioPath.includes("..")){const player=document.createElement("audio");player.controls=true;player.preload="none";player.src="./"+audioPath;a.append(player)}
+  else{const note=document.createElement("span");note.className="meta";note.textContent="Chưa có file MP3 cho câu trả lời này.";a.append(note)}
+  d.append(a)
+ }
+ box.append(d);box.scrollTop=box.scrollHeight;
+}
+$("form").onsubmit=e=>{e.preventDefault();const q=$("question").value.trim();if(!q)return;$("question").value="";message(q,"user");const hit=find(q);message(hit&&hit.answer?hit.answer:FALLBACK,"bot",hit&&hit.answer?hit.audio:null,hit&&hit.answer?(hit.images||hit.image):null);$("status").textContent=hit?"Đã tìm thấy nội dung trong tài liệu.":"Không có nội dung phù hợp trong kho tài liệu."};
 const WELCOME_HTML='<div class="welcome"><div class="welcome-logo" role="img" aria-label="Logo Linh Chi AI"></div><h2>Xin chào! Tôi là Ganoderma AI</h2><p>Hãy đặt câu hỏi dựa trên tài liệu đã được quản trị viên cung cấp.</p></div>';
 $("newChat").onclick=()=>{$("messages").innerHTML=WELCOME_HTML;};
 $("mic").onclick=()=>{
