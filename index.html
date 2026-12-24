@@ -90,7 +90,14 @@ function message(t,who,audioPath,imagePaths){
  const box=$("messages");box.querySelector(".welcome")?.remove();
  const d=document.createElement("div");d.className="msg "+who;
  const m=document.createElement("div");m.className="meta";m.textContent=who==="user"?"Bạn":"Ganoderma AI";
- const b=document.createElement("div");b.textContent=t;d.append(m,b);
+ const b=document.createElement("div");
+ const italicName=/\\*Ganoderma lucidum\\*/gi;let last=0,match;
+ while((match=italicName.exec(t))!==null){
+  b.append(document.createTextNode(t.slice(last,match.index)));
+  const em=document.createElement("em");em.textContent=match[0].slice(1,-1);b.append(em);
+  last=match.index+match[0].length;
+ }
+ b.append(document.createTextNode(t.slice(last)));d.append(m,b);
  if(who==="bot"){
   const paths=Array.isArray(imagePaths)?imagePaths:(typeof imagePaths==="string"?[imagePaths]:[]);
   for(const entry of paths){
